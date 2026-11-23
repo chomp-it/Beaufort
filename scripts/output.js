@@ -254,17 +254,17 @@
       printMessage('The deck name field is empty. Please fill it out.');
       return;
     }
-    if (localStorage.getItem(deckName) != null) {
-      printMessage(`A deck with the name ${deckName} already exists.`);
-    } else {
-      saveFlashcards(deckName, flashcards);
-      return printMessage(`Deck saved as ${deckName}`);
-    }
+    saveFlashcards(deckName, flashcards);
+    return printMessage(`Deck saved as ${deckName}`);
   };
 
   saveFlashcards = function(deckName, flashcards) {
     var decks;
     decks = JSON.parse(localStorage.getItem("decks") || '{}'); // get saved flashcards
+    if (decks[deckName] != null) {
+      printMessage(`A deck with the name ${deckName} already exists.`);
+      return;
+    }
     decks[deckName] = flashcards;
     return localStorage.setItem("decks", JSON.stringify(decks));
   };

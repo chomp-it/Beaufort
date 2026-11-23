@@ -2,9 +2,9 @@
   <library name="Generated files" type="javaScript">
     <properties>
       <sourceFilesUrls>
-        <item url="file://$PROJECT_DIR$/index.js" />
-        <item url="file://$PROJECT_DIR$/output.js" />
-        <item url="file://$PROJECT_DIR$/your_flashcards.js" />
+        <item url="file://$PROJECT_DIR$/scripts/index.js" />
+        <item url="file://$PROJECT_DIR$/scripts/output.js" />
+        <item url="file://$PROJECT_DIR$/scripts/your_flashcards.js" />
       </sourceFilesUrls>
     </properties>
     <CLASSES>

@@ -250,17 +250,18 @@ handleSubmittingNewDeck = ->
     printMessage 'The deck name field is empty. Please fill it out.'
     return
 
-  if localStorage.getItem(deckName)?
-    printMessage "A deck with the name #{deckName} already exists."
-    return
-  else
-    saveFlashcards deckName, flashcards
-    printMessage "Deck saved as #{deckName}"
+  saveFlashcards deckName, flashcards
+  printMessage "Deck saved as #{deckName}"
 
 saveFlashcards = (deckName, flashcards) ->
   decks = JSON.parse(localStorage.getItem("decks") or '{}') # get saved flashcards
+
+  if decks[deckName]?
+    printMessage "A deck with the name #{deckName} already exists."
+    return
+
   decks[deckName] = flashcards
-  localStorage.setItem("decks", JSON.stringify(decks))
+  localStorage.setItem "decks", JSON.stringify(decks)
 
 nextFlashcard.addEventListener 'click', ->
   handleNextFlashcard()
