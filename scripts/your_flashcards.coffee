@@ -7,7 +7,7 @@ addNewDeckInterface = document.getElementById "add-deck-interface"
 
 saveDeckButton = document.getElementById "save-deck"
 
-foundFlashcards = JSON.parse(localStorage.getItem "decks")
+foundFlashcards = JSON.parse localStorage.getItem "decks"
 
 printMessage = (message) ->
   h3 = document.createElement "h3"
@@ -25,6 +25,12 @@ if foundFlashcards == null
   h3.className = "psuedoparagraph"
   h3.innerHTML = "You don't have any saved flashcards yet. But you can add some!"
   flashcardsContainer.appendChild h3
+else
+  for deckName, cards of foundFlashcards
+    flashcardsContainer.innerHTML += "<h2>#{deckName}</h2>"
+    for card in cards
+      flashcardsContainer.innerHTML += "<p>Q: #{card.question}</p>"
+      flashcardsContainer.innerHTML += "<p>A: #{card.answer}</p>"
 
 handleAddingNewDeck = ->
   if addNewDeckInterface.style.display == "block"
