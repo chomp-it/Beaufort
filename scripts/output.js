@@ -266,7 +266,11 @@
       return;
     }
     decks[deckName] = flashcards;
-    return localStorage.setItem("decks", JSON.stringify(decks));
+    localStorage.setItem("decks", JSON.stringify(decks));
+    // hide the form
+    saveFlashcardInterface.style.display = "none";
+    // clear the input field
+    return document.getElementById('deck-name').value = '';
   };
 
   nextFlashcard.addEventListener('click', function() {

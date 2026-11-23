@@ -263,6 +263,11 @@ saveFlashcards = (deckName, flashcards) ->
   decks[deckName] = flashcards
   localStorage.setItem "decks", JSON.stringify(decks)
 
+  # hide the form
+  saveFlashcardInterface.style.display = "none"
+  # clear the input field
+  document.getElementById('deck-name').value = ''
+
 nextFlashcard.addEventListener 'click', ->
   handleNextFlashcard()
 
