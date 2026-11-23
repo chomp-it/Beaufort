@@ -4,19 +4,12 @@ usingFileInstead = false
 
 $ = (id) -> document.getElementById id
 
-alert_return = (message) ->
-  alert message
-  return
-
-hide = (element) -> element.style.display = 'none'
+hide    = (element) -> element.style.display = 'none'
 display = (element) -> element.style.display = 'block'
 
 # check for a match against any possible checks
 thisCanBeParsed = (text) ->
-  if text.match(/\b(([A-Z]+){2,})\b/) or text.match(/_([^_]+)_/) or text.match(/\*\*([^*]+)\*\*/)
-    return true
-  else
-    return false
+  text.match(/\b(([A-Z]+){2,})\b/) or text.match(/_([^_]+)_/) or text.match(/\*\*([^*]+)\*\*/)
 
 handleSubmitEvent = ->
   if $('input').value.length is 0
@@ -25,25 +18,27 @@ handleSubmitEvent = ->
 
   unless thisCanBeParsed $('input').value
     unless $('generate-flashcards').checked
-      alert_return "This input will not generate any flashcards."
+      alert "This input will not generate any flashcards."
       return
 
   # this conditional and the next just prevent the user from choosing conflicting options
   if $('generate-flashcards').checked and $('use-capitalization-for-answers').checked
-    alert_return 'You cannot use capitalization for answers when generating flashcards.'
+    alert 'You cannot use capitalization for answers when generating flashcards.'
+    return
 
   if $('use-markdown').checked and ($('generate-flashcards').checked or $('use-capitalization-for-answers').checked)
-    alert_return 'You have conflicting options selected.'
+    alert 'You have conflicting options selected.'
+    return
 
-  gf_value = if $('generate-flashcards').checked then true else false
+  gf_value = $('generate-flashcards').checked
   sessionStorage.setItem('generate-flashcards', gf_value)
 
-  uc_value = if $('use-capitalization-for-answers').checked then true else false
+  uc_value = $('use-capitalization-for-answers').checked
   sessionStorage.setItem('use-capitalization-for-answers', uc_value)
 
-  console.log "use markdown: #{$('use-markdown').checked}"
+  console.log "use markdown: #{ $('use-markdown').checked }"
 
-  um_value = if $('use-markdown').checked then true else false
+  um_value = $('use-markdown').checked
   sessionStorage.setItem('use-markdown', um_value)
 
 
@@ -94,7 +89,7 @@ submitImageFile = (formData) ->
 $('file-input').addEventListener 'change', (event)->
   files = event.target.files
 
-  if files.length is 0 then alert_return 'You must select a file to upload.'
+  if files.length is 0 then alert 'You must select a file to upload.'
 
   extension = files[0].name.split('.').pop()
 
@@ -104,7 +99,8 @@ $('file-input').addEventListener 'change', (event)->
     submitImageFile formData
 
   unless extension in ['txt', 'md']
-    alert_return "Beaufort only supports plain text (.txt) and Markdown (.md) files at this time."
+    alert "Beaufort only supports plain text (.txt) and Markdown (.md) files at this time."
+    return
 
   try
     file = files[0]
@@ -112,7 +108,8 @@ $('file-input').addEventListener 'change', (event)->
     fileContents = await file.text()
 
     if thisCanBeParsed fileContents is false
-      alert_return "This file will not generate any flashcards."
+      alert "This file will not generate any flashcards."
+      return
 
     sessionStorage.setItem('input', fileContents)
 

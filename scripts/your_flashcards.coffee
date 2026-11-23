@@ -20,20 +20,42 @@ printMessage = (message) ->
     document.body.removeChild h3
   , 2000
 
-if foundFlashcards == null
+if foundFlashcards is null
   h3 = document.createElement "h3"
   h3.className = "psuedoparagraph"
   h3.innerHTML = "You don't have any saved flashcards yet. But you can add some!"
   flashcardsContainer.appendChild h3
 else
+  console.log "YEAH, DUDE!"
   for deckName, cards of foundFlashcards
-    flashcardsContainer.innerHTML += "<h2>#{deckName}</h2>"
-    for card in cards
-      flashcardsContainer.innerHTML += "<p>Q: #{card.question}</p>"
-      flashcardsContainer.innerHTML += "<p>A: #{card.answer}</p>"
+    do (deckName, cards) ->
+      h2 = document.createElement "h2"
+      h2.innerHTML = deckName
+      flashcardsContainer.appendChild h2
+
+      button = document.createElement "button"
+      button.innerHTML = "Delete this deck"
+      # delete deck when clicked
+      button.addEventListener "click", ->
+        console.log "go away"
+        console.log deckName
+        decks = JSON.parse localStorage.getItem "decks"
+        delete decks[deckName]
+        localStorage.setItem "decks", JSON.stringify decks
+        window.location.reload()
+      flashcardsContainer.appendChild button
+
+      for card in cards
+        question = document.createElement "p"
+        question.innerHTML = card.question
+        flashcardsContainer.appendChild question
+
+        answer = document.createElement "p"
+        question.innerHTML = card.answer
+        flashcardsContainer.appendChild answer
 
 handleAddingNewDeck = ->
-  if addNewDeckInterface.style.display == "block"
+  if addNewDeckInterface.style.display is "block"
     addNewDeckInterface.style.display = "none"
   else
     addNewDeckInterface.style.display = "block"
@@ -56,19 +78,8 @@ saveDeck = ->
   else
     parsedInput = parseNormally()
 
-
-loadSavedFlashcards = ->
-  if foundFlashcards == null
-    printMessage "Nothing to load"
-    return
-
-  for deck of foundFlashcards
-    flashcardsContainer.innerHTML += ""
-
 addNewDeckButton.addEventListener "click", ->
   handleAddingNewDeck()
 
 saveDeckButton.addEventListener "click", ->
   saveDeck()
-
-loadSavedFlashcards()
