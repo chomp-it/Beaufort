@@ -138,7 +138,7 @@ parseInputWithMarkdown = (input) ->
 
     flashcards.push(
       question: line,
-      answer: answer
+      answer:   answer
     )
 
   return flashcards
@@ -158,51 +158,44 @@ if shouldGenerateFlashcards is "true" and useCapitalization is "true"
   alert "something went wrong"
   window.location.href = 'index.html'
 
-if shouldGenerateFlashcards is "true"
-  flashcards = generateFlashcards input
-else if fileIsMarkdown is "true"
-  flashcards = generateFlashcardsFromMarkdown input
-else if useMarkdown is "true"
-  flashcards = parseInputWithMarkdown input
-else
-  flashcards = parseInput input
+# TODO: shouldn't this use .checked instead of checking the value manually?
+# TODO: refactor this — assign flashcards to the conditional
+flashcards = if shouldGenerateFlashcards is "true"
+              generateFlashcards input
+            else if fileIsMarkdown is "true"
+              generateFlashcardsFromMarkdown input
+            else if useMarkdown is "true"
+              parseInputWithMarkdown input
+            else
+              parseInput input
 
 if useCapitalization is "true"
   flashcards = parseInputWithCapitalization input
 
-if flashcards.length is 0
-  printMessage 'No flashcards found'
-
+printMessage 'No flashcards found' if flashcards.length is 0
 
 iterator = 0
 
+showQuestion = (flashcard) ->
+  question = document.getElementById 'flashcard-question'
+  answer   = document.getElementById 'flashcard-answer'
+
+  h3 = document.createElement 'h3'
+  h3.id = 'flashcard-question'
+  h3.textContent = flashcard.question
+
+  if question then flashcardsDiv.replaceChild h3, question
+  else flashcardsDiv.appendChild h3
+  answer?.remove()
+
 handleNextFlashcard = ->
-  if iterator is flashcards.length
+  if iterator >= flashcards.length
     printMessage "That was your final flashcard."
     return
 
-  flashcardAnswer= document.getElementById 'flashcard-answer'
-  flashcardQuestion = document.getElementById 'flashcard-question'
-
-  flashcard = flashcards[iterator]
-
-  h3 = document.createElement 'h3'
-
-  h3.textContent = flashcard.question
-  h3.id = 'flashcard-question'
-
-  # check if a flashcards is currently being displayed.
-  # if a flashcard isn't being displayed:
-  if flashcardQuestion is null
-    flashcardsDiv.appendChild h3
-    flashcardsDiv.removeChild flashcardAnswer if flashcardAnswer
-    iterator += 1
-    return
-
-  flashcardsDiv.replaceChild h3, flashcardQuestion # if the flashcard isn't the first flashcard
-  flashcardsDiv.removeChild flashcardAnswer if flashcardAnswer # remove the answer
-
-  flashcardNumber.textContent = iterator + 1
+  showQuestion flashcards[iterator]
+  iterator += 1
+  flashcardNumber.textContent = iterator
 
 handleFlippingFlashcard = ->
 
@@ -220,24 +213,13 @@ handleFlippingFlashcard = ->
   flashcardsDiv.replaceChild h3, flashcardAnswer
 
 handlePreviousFlashcard = ->
-  if iterator is 1
+  if iterator <= 1
     printMessage "You are on the first card of the deck."
     return
 
-  # to offset the current flashcard -- the current flashcard is already offset by 1
-  flashcard = flashcards[iterator - 2]
-
-  flashcardQuestion = document.getElementById 'flashcard-question'
-  flashcardAnswer   = document.getElementById 'flashcard-answer'
-
-  h3 = document.createElement 'h3'
-  h3.textContent = flashcard.question
-  h3.id = 'flashcard-question'
-
-  flashcardsDiv.replaceChild h3, flashcardQuestion
-  flashcardsDiv.removeChild flashcardAnswer if flashcardAnswer
-
-  flashcardNumber.textContent = iterator - 1
+  iterator -= 1
+  showQuestion flashcards[iterator - 1]
+  flashcardNumber.textContent = iterator
 
 handleSubmittingNewDeck = ->
   deckName = document.getElementById('deck-name').value
@@ -252,9 +234,14 @@ handleSubmittingNewDeck = ->
 saveFlashcards = (deckName, flashcards) ->
   decks = JSON.parse(localStorage.getItem("decks") or '{}') # get saved flashcards
 
+  # if the deck already exists
   if decks[deckName]?
     printMessage "A deck with the name #{ deckName } already exists."
-    return
+    if confirm "A deck with the name #{ deckName } already exists.\nDo you want to overwrite this deck?"
+      decks[deckName] = flashcards
+      localStorage.setItem "decks", JSON.stringify decks
+    else
+      return
 
   decks[deckName] = flashcards
   localStorage.setItem "decks", JSON.stringify decks
@@ -264,23 +251,13 @@ saveFlashcards = (deckName, flashcards) ->
   # clear the input field
   document.getElementById('deck-name').value = ''
 
-nextFlashcard.addEventListener 'click', ->
-  handleNextFlashcard()
-
-flipFlashcard.addEventListener 'click', ->
-  handleFlippingFlashcard()
-
-previousFlashcard.addEventListener 'click', ->
-  handlePreviousFlashcard()
-
-saveFlashcard.addEventListener 'click', ->
-  if saveFlashcardInterface.style.display is "none"
-    saveFlashcardInterface.style.display = "block"
-  else
-    saveFlashcardInterface.style.display = "none"
-
-submitNewDeckButton.addEventListener 'click', ->
-  handleSubmittingNewDeck()
+nextFlashcard.addEventListener       'click', handleNextFlashcard
+flipFlashcard.addEventListener       'click', handleFlippingFlashcard
+previousFlashcard.addEventListener   'click', handlePreviousFlashcard
+submitNewDeckButton.addEventListener 'click', handleSubmittingNewDeck
+saveFlashcard.addEventListener       'click', ->
+  saveFlashcardInterface.style.display =
+    if saveFlashcardInterface.style.display is "none" then "block" else "none"
 
 # load the first flashcard automatically
 nextFlashcard.click()

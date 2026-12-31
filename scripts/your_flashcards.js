@@ -30,7 +30,6 @@
     h3.innerHTML = "You don't have any saved flashcards yet. But you can add some!";
     flashcardsContainer.appendChild(h3);
   } else {
-    console.log("YEAH, DUDE!");
     for (deckName in foundFlashcards) {
       cards = foundFlashcards[deckName];
       (function(deckName, cards) {
@@ -43,8 +42,6 @@
         // delete deck when clicked
         button.addEventListener("click", function() {
           var decks;
-          console.log("go away");
-          console.log(deckName);
           decks = JSON.parse(localStorage.getItem("decks"));
           delete decks[deckName];
           localStorage.setItem("decks", JSON.stringify(decks));
@@ -58,7 +55,7 @@
           question.innerHTML = card.question;
           flashcardsContainer.appendChild(question);
           answer = document.createElement("p");
-          question.innerHTML = card.answer;
+          answer.innerHTML = card.answer;
           results.push(flashcardsContainer.appendChild(answer));
         }
         return results;
@@ -67,6 +64,7 @@
   }
 
   handleAddingNewDeck = function() {
+    // TODO: refactor this
     if (addNewDeckInterface.style.display === "block") {
       return addNewDeckInterface.style.display = "none";
     } else {
@@ -75,21 +73,29 @@
   };
 
   saveDeck = function() {
-    var parsedInput, rawInput, useCapitalization, useMarkdown;
-    rawInput = document.getElementById("input");
+    var decks, newDeckName, parsedInput, rawInput, useCapitalization, useMarkdown;
+    rawInput = document.getElementById("input").value;
     useCapitalization = document.getElementById("use-capitalization-for-answers");
     useMarkdown = document.getElementById("use-markdown-for-answers");
-    if (rawInput.value.length === 0) {
-      printMessage("You need to enter a deck name");
+    newDeckName = document.getElementById("deck-name").value;
+    if (rawInput.length === 0) {
       return;
     }
-    if (useCapitalization.checked) {
-      return parsedInput = parseWithCapitalization();
-    } else if (useMarkdown.checked) {
-      return parsedInput = parseWithMarkdown();
-    } else {
-      return parsedInput = parseNormally();
+    if (useCapitalization.checked && useMarkdown.checked) {
+      printMessage("You can't use both capitalization and markdown for answers — please pick only one.");
+      return;
     }
+    parsedInput = useCapitalization.checked ? parseInputWithCapitalization() : useMarkdown.checked ? parseInputWithMarkdown() : parseInput();
+    // now save the deck with the generated flashcards
+    decks = JSON.parse(localStorage.getItem("decks"));
+    if (decks[newDeckName] == null) {
+      if (!confirm(`A deck with the name ${newDeckName} already exists. Do you want to overwrite it?`)) {
+        return;
+      }
+    }
+    decks[newDeckName] = parsedInput;
+    localStorage.setItem("decks", JSON.stringify(decks));
+    return parsedInput;
   };
 
   addNewDeckButton.addEventListener("click", function() {

@@ -26,7 +26,6 @@ if foundFlashcards is null
   h3.innerHTML = "You don't have any saved flashcards yet. But you can add some!"
   flashcardsContainer.appendChild h3
 else
-  console.log "YEAH, DUDE!"
   for deckName, cards of foundFlashcards
     do (deckName, cards) ->
       h2 = document.createElement "h2"
@@ -37,8 +36,6 @@ else
       button.innerHTML = "Delete this deck"
       # delete deck when clicked
       button.addEventListener "click", ->
-        console.log "go away"
-        console.log deckName
         decks = JSON.parse localStorage.getItem "decks"
         delete decks[deckName]
         localStorage.setItem "decks", JSON.stringify decks
@@ -51,32 +48,46 @@ else
         flashcardsContainer.appendChild question
 
         answer = document.createElement "p"
-        question.innerHTML = card.answer
+        answer.innerHTML = card.answer
         flashcardsContainer.appendChild answer
 
 handleAddingNewDeck = ->
+  # TODO: refactor this
   if addNewDeckInterface.style.display is "block"
     addNewDeckInterface.style.display = "none"
   else
     addNewDeckInterface.style.display = "block"
 
 saveDeck = ->
-  rawInput = document.getElementById "input"
-
+  rawInput                       = document.getElementById("input").value
   useCapitalization = document.getElementById "use-capitalization-for-answers"
+  useMarkdown       = document.getElementById "use-markdown-for-answers"
+  newDeckName                    = document.getElementById("deck-name").value
 
-  useMarkdown = document.getElementById "use-markdown-for-answers"
+  return if rawInput.length is 0
 
-  if rawInput.value.length is 0
-    printMessage "You need to enter a deck name"
+  if useCapitalization.checked and useMarkdown.checked
+    printMessage "You can't use both capitalization and markdown for answers — please pick only one."
     return
 
-  if useCapitalization.checked
-    parsedInput = parseWithCapitalization()
-  else if  useMarkdown.checked
-    parsedInput = parseWithMarkdown()
-  else
-    parsedInput = parseNormally()
+  parsedInput = if useCapitalization.checked
+                  parseInputWithCapitalization()
+                else if  useMarkdown.checked
+                  parseInputWithMarkdown()
+                else
+                  parseInput()
+
+  # now save the deck with the generated flashcards
+  decks = JSON.parse localStorage.getItem "decks"
+
+  unless decks[newDeckName]?
+    return unless confirm("A deck with the name #{ newDeckName } already exists. Do you want to overwrite it?")
+
+  decks[newDeckName] = parsedInput
+
+  localStorage.setItem "decks", JSON.stringify decks
+
+  parsedInput
 
 addNewDeckButton.addEventListener "click", ->
   handleAddingNewDeck()
