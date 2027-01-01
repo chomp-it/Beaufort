@@ -1,0 +1,2 @@
+# Ignore all CoffeeScript map files. For example, index.js.map
+*.map

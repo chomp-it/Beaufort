@@ -1,18 +1,19 @@
 
-flashcardsContainer = document.getElementById "your-flashcards-container"
+$ = (id) -> document.getElementById id
+getDecks = -> JSON.parse localStorage.getItem "decks"
 
-addNewDeckButton = document.getElementById "add-deck"
+flashcardsContainer = $ "your-flashcards-container"
+addNewDeckButton    = $ "add-deck"
+addNewDeckInterface = $ "add-deck-interface"
+saveDeckButton      = $ "save-deck"
 
-addNewDeckInterface = document.getElementById "add-deck-interface"
 
-saveDeckButton = document.getElementById "save-deck"
-
-foundFlashcards = JSON.parse localStorage.getItem "decks"
+foundFlashcards = getDecks()
 
 printMessage = (message) ->
-  h3 = document.createElement "h3"
-  h3.className = "psuedoparagraph"
-  h3.innerHTML = message
+  h3                 = document.createElement "h3"
+  h3.className       = "psuedoparagraph"
+  h3.innerHTML       = message
   h3.style.textAlign = "center"
   document.body.appendChild h3
 
@@ -36,7 +37,7 @@ else
       button.innerHTML = "Delete this deck"
       # delete deck when clicked
       button.addEventListener "click", ->
-        decks = JSON.parse localStorage.getItem "decks"
+        decks = getDecks()
         delete decks[deckName]
         localStorage.setItem "decks", JSON.stringify decks
         window.location.reload()
@@ -52,17 +53,16 @@ else
         flashcardsContainer.appendChild answer
 
 handleAddingNewDeck = ->
-  # TODO: refactor this
-  if addNewDeckInterface.style.display is "block"
-    addNewDeckInterface.style.display = "none"
-  else
-    addNewDeckInterface.style.display = "block"
+  addNewDeckInterface.style.display = if addNewDeckInterface.style.display is "block"
+                                        "none"
+                                      else
+                                        "block"
 
 saveDeck = ->
-  rawInput                       = document.getElementById("input").value
-  useCapitalization = document.getElementById "use-capitalization-for-answers"
-  useMarkdown       = document.getElementById "use-markdown-for-answers"
-  newDeckName                    = document.getElementById("deck-name").value
+  rawInput          = $("input").value
+  useCapitalization = $ "use-capitalization-for-answers"
+  useMarkdown       = $ "use-markdown-for-answers"
+  newDeckName       = $("deck-name").value
 
   return if rawInput.length is 0
 
@@ -78,13 +78,12 @@ saveDeck = ->
                   parseInput()
 
   # now save the deck with the generated flashcards
-  decks = JSON.parse localStorage.getItem "decks"
+  decks = getDecks()
 
   unless decks[newDeckName]?
     return unless confirm("A deck with the name #{ newDeckName } already exists. Do you want to overwrite it?")
 
   decks[newDeckName] = parsedInput
-
   localStorage.setItem "decks", JSON.stringify decks
 
   parsedInput

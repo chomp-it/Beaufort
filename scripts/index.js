@@ -134,11 +134,7 @@
       $('see-more-options').style.marginBottom = '30px';
       display($('other-options'));
     }
-    if ($('other-options').style.display === 'block') {
-      return $('see-more-options').innerText = 'See less options';
-    } else {
-      return $('see-more-options').innerText = 'See more options';
-    }
+    return $('see-more-options').innerText = $('other-options').style.display === 'block' ? 'See less options' : 'See more options';
   });
 
 }).call(this);

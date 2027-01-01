@@ -43,31 +43,30 @@ handleSubmitEvent = ->
 
 
   sessionStorage.setItem('input', $('input').value)
-
   sessionStorage.setItem('input-is-markdown', 'false')
 
   window.location.href = 'output.html'
 
 handleFileSubmitting = ->
   if usingFileInstead
-    display $('input')
-    display $('submit')
-    display $('raw-input-label')
+    display $ 'input'
+    display $ 'submit'
+    display $ 'raw-input-label'
 
     $('input-file-instead').innerText = "Actually, I want to use a file instead"
 
-    hide $('file-input-container')
+    hide $ 'file-input-container'
 
     usingFileInstead = no
     return
 
-  hide $('input')
-  hide $('submit')
-  hide $('raw-input-label')
+  hide $ 'input'
+  hide $ 'submit'
+  hide $ 'raw-input-label'
 
   $('input-file-instead').innerText = "Lets go back to raw text"
 
-  display $('file-input-container')
+  display $ 'file-input-container'
   usingFileInstead = yes
 
 $('submit').addEventListener 'click', ->
@@ -124,13 +123,13 @@ $('file-input').addEventListener 'change', (event)->
 $('see-more-options').addEventListener 'click', ->
   if $('other-options').style.display is 'block'
     $('see-more-options').style.marginBottom = '0px'
-    hide $('other-options')
+    hide $ 'other-options'
   else
     $('see-more-options').style.marginBottom = '30px'
-    display $('other-options')
+    display $ 'other-options'
 
-  if $('other-options').style.display is 'block'
-    $('see-more-options').innerText = 'See less options'
-  else
-    $('see-more-options').innerText = 'See more options'
-
+  $('see-more-options').innerText = if $('other-options').style.display is 'block'
+                                      'See less options'
+                                    else
+                                      'See more options'
+    

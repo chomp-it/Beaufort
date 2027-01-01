@@ -1,13 +1,15 @@
 
-flashcardsDiv     = document.getElementById 'flashcards'
-flipFlashcard     = document.getElementById 'flip-flashcard'
-nextFlashcard     = document.getElementById 'next-flashcard'
-previousFlashcard = document.getElementById 'previous-flashcard'
-flashcardNumber   = document.getElementById 'flashcard-number'
-saveFlashcard     = document.getElementById 'save-to-your-flashcards'
+$ = (id) -> document.getElementById id
+fromSessionStorage = (key) -> sessionStorage.getItem key
 
-saveFlashcardInterface = document.getElementById "save-flashcard-interface"
-submitNewDeckButton    = document.getElementById 'save-deck'
+flashcardsDiv          = $ 'flashcards'
+flipFlashcard          = $ 'flip-flashcard'
+nextFlashcard          = $ 'next-flashcard'
+previousFlashcard      = $ 'previous-flashcard'
+flashcardNumber        = $ 'flashcard-number'
+saveFlashcard          = $ 'save-to-your-flashcards'
+saveFlashcardInterface = $ "save-flashcard-interface"
+submitNewDeckButton    = $ 'save-deck'
 
 printedMessage = no
 
@@ -59,28 +61,24 @@ parseInputWithMarkdown       = (input) -> makeFlashcards input, matching /\*\*([
 parseInputWithCapitalization = (input) -> makeFlashcards input, matching /\b([A-Z]{2,})\b/
 generateFlashcards           = (input) -> makeFlashcards input, randomWord
 
-input = sessionStorage.getItem 'input'
+input = fromSessionStorage 'input'
 
 if input is null
   printMessage 'No input found'
   return
 
-shouldGenerateFlashcards = sessionStorage.getItem "generate-flashcards"
-useCapitalization        = sessionStorage.getItem "use-capitalization-for-answers"
-fileIsMarkdown           = sessionStorage.getItem "input-is-markdown"
-useMarkdown              = sessionStorage.getItem "use-markdown"
+shouldGenerateFlashcards = fromSessionStorage "generate-flashcards"
+useCapitalization        = fromSessionStorage "use-capitalization-for-answers"
+fileIsMarkdown           = fromSessionStorage "input-is-markdown"
+useMarkdown              = fromSessionStorage "use-markdown"
 
 if shouldGenerateFlashcards is "true" and useCapitalization is "true"
-  alert "something went wrong"
+  alert "Conflicting options selected: generating flashcards and using capitalization."
   window.location.href = 'index.html'
 
-# TODO: shouldn't this use .checked instead of checking the value manually?
-# TODO: refactor this — assign flashcards to the conditional
 flashcards = if shouldGenerateFlashcards is "true"
               generateFlashcards input
-            else if fileIsMarkdown is "true"
-              generateFlashcardsFromMarkdown input
-            else if useMarkdown is "true"
+            else if fileIsMarkdown is "true" or useMarkdown is "true"
               parseInputWithMarkdown input
             else
               parseInput input
@@ -93,8 +91,8 @@ printMessage 'No flashcards found' if flashcards.length is 0
 iterator = 0
 
 showQuestion = (flashcard) ->
-  question = document.getElementById 'flashcard-question'
-  answer   = document.getElementById 'flashcard-answer'
+  question = $ 'flashcard-question'
+  answer   = $ 'flashcard-answer'
 
   h3 = document.createElement 'h3'
   h3.id = 'flashcard-question'
@@ -115,12 +113,12 @@ handleNextFlashcard = ->
 
 handleFlippingFlashcard = ->
 
-  flashcardAnswer = document.getElementById 'flashcard-answer'
-  flashcard = flashcards[iterator - 1]
+  flashcardAnswer = $ 'flashcard-answer'
+  flashcard       = flashcards[iterator - 1]
 
-  h3 = document.createElement 'h3'
+  h3             = document.createElement 'h3'
   h3.textContent = flashcard.answer
-  h3.id = 'flashcard-answer'
+  h3.id          = 'flashcard-answer'
 
   if flashcardAnswer is null
     flashcardsDiv.appendChild h3
@@ -138,7 +136,7 @@ handlePreviousFlashcard = ->
   flashcardNumber.textContent = iterator
 
 handleSubmittingNewDeck = ->
-  deckName = document.getElementById('deck-name').value
+  deckName = $('deck-name').value
 
   if deckName is ''
     printMessage 'The deck name field is empty. Please fill it out.'
@@ -165,7 +163,7 @@ saveFlashcards = (deckName, flashcards) ->
   # hide the form
   saveFlashcardInterface.style.display = "none"
   # clear the input field
-  document.getElementById('deck-name').value = ''
+  $('deck-name').value = ''
 
 nextFlashcard.addEventListener       'click', handleNextFlashcard
 flipFlashcard.addEventListener       'click', handleFlippingFlashcard
