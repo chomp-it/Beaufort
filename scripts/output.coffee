@@ -27,121 +27,37 @@ printMessage = (message) ->
     printedMessage = no
   ), 1500
 
-parseInput = (input) ->
-  lines = input.split '\n'
-
+makeFlashcards = (input, findTarget) ->
   flashcards = []
 
-  lines.forEach (line) ->
-    match = line.match /_([^_]+)_/
+  for line in input.split /\r?\n/
+    found = findTarget line
+    continue unless found
 
-    return unless match
+    [target, answer] = found
 
-    answer = match[1]
-
-    blanks = '_'.repeat answer.length
-
-    line = line.replace /_([^_]+)_/, blanks
-
-    flashcards.push(
-      question: line,
+    flashcards.push
+      question: line.replace target, answer.replace /\S/g, '_'
       answer: answer
-    )
 
-  return flashcards
+  flashcards
 
-generateFlashcards = (input) ->
-  lines = input.split '\n'
+# builds a finder from a regex with one capture group
+matching = (regex) -> (line) ->
+  match = line.match regex
+  [regex, match[1]] if match
 
-  flashcards = []
+randomWord = (line) ->
+  words = line.split(' ').filter (word) -> word.length > 3
+  return unless words.length
 
-  lines.forEach (line) ->
-    if line is '' then return
+  word = words[Math.floor(Math.random() * words.length)]
+  [word, word]
 
-    words = line.split(' ').filter (word) -> word.length > 3
-
-    # get a random word from the line
-    randomWord = words[Math.floor(Math.random() * words.length)]
-
-    blanks = '_'.repeat randomWord.length
-
-    line = line.replace randomWord, blanks
-
-    flashcards.push(
-      question: line,
-      answer: randomWord
-    )
-
-  return flashcards
-
-parseInputWithCapitalization = (input) ->
-  lines = input.split '\n'
-
-  flashcards = []
-
-  lines.forEach (line) ->
-    match = line.match(/\b(([A-Z]+){2,})\b/)
-
-    return unless match
-
-    answer = match[1]
-
-    blanks = '_'.repeat answer.length
-
-    line = line.replace /\b(([A-Z]+){2,})\b/, blanks
-
-    flashcards.push(
-      question: line,
-      answer: answer
-    )
-
-  return flashcards
-
-generateFlashcardsFromMarkdown = (input) ->
-  lines = input.split '\n'
-
-  flashcards = []
-
-  lines.forEach (line) ->
-    match = line.match /\*\*([^*]+)\*\*/
-
-    return unless match
-
-    answer = match[1]
-
-    blanks = '_'.repeat answer.length
-
-    line = line.replace /\*\*([^*]+)\*\*/, blanks
-
-    flashcards.push(
-      question: line,
-      answer: answer
-    )
-
-  return flashcards
-
-parseInputWithMarkdown = (input) ->
-  lines = input.split '\n'
-
-  flashcards = []
-
-  lines.forEach (line) ->
-    match = line.match /\*\*([^*]+)\*\*/
-
-    return unless match
-
-    answer = match[1]
-
-    blanks = '_'.repeat answer.length
-
-    line = line.replace /\*\*([^*]+)\*\*/, blanks
-
-    flashcards.push(
-      question: line,
-      answer:   answer
-    )
-
-  return flashcards
+parseInput                   = (input) -> makeFlashcards input, matching /_([^_]+)_/
+parseInputWithMarkdown       = (input) -> makeFlashcards input, matching /\*\*([^*]+)\*\*/
+parseInputWithCapitalization = (input) -> makeFlashcards input, matching /\b([A-Z]{2,})\b/
+generateFlashcards           = (input) -> makeFlashcards input, randomWord
 
 input = sessionStorage.getItem 'input'
 
